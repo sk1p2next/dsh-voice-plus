@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Windows binaries (whisper.cpp runtime)
+*.exe binary
+*.dll binary
+vendor/whisper/** binary
+
+# Generated client bundle
+lib/client.js linguist-generated=true

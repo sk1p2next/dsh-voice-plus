@@ -1,0 +1,65 @@
+{
+  "name": "dsh-voice-plus",
+  "version": "0.1.0",
+  "description": "Local multi-format voice input for DeepSeek Harness: ONNX / GGML / GGUF / CTranslate2 / FunASR models, configurable hotkeys, auto-send, continuous conversation, live captions, model downloads and zh/en/ja/ko UI.",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "client-src",
+    "build-client.mjs",
+    "locale",
+    "vendor",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node build-client.mjs",
+    "check": "node --check lib/index.js && node --check lib/client.js"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "speech-to-text",
+    "voice-input",
+    "whisper",
+    "whisper-cpp",
+    "sensevoice",
+    "sherpa-onnx",
+    "faster-whisper",
+    "funasr",
+    "i18n"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sk1p2next/dsh-voice-plus.git"
+  },
+  "homepage": "https://github.com/sk1p2next/dsh-voice-plus#readme",
+  "bugs": {
+    "url": "https://github.com/sk1p2next/dsh-voice-plus/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+*.part
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.*
+.vscode/
+.idea/
+
+# Local test output
+.screenshots/
+coverage/
+__pycache__/
+*.pyc
