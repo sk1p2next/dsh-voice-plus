@@ -13,8 +13,6 @@
   },
   "files": [
     "lib",
-    "client-src",
-    "build-client.mjs",
     "locale",
     "vendor",
     "cordis.patch.yml",
@@ -24,7 +22,6 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node build-client.mjs",
     "check": "node --check lib/index.js && node --check lib/client.js"
   },
   "keywords": [

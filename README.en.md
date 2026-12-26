@@ -131,7 +131,7 @@ To uninstall, replace `add "<PLUGIN_DIR>"` with `remove dsh-voice-plus`, or disa
   - Client: settings panel, HUD, context menu, confirmation dialogs, buttons, placeholders, recognition states and error prefixes, download preset names/descriptions/source labels, language names
   - Host: engine hints and status, install/uninstall/download/delete errors, delete restriction reasons, download timeout/network errors, preset and source catalog
 - Plugin metadata: `locale/zh.json`, `locale/en.json`, `locale/ja.json`, `locale/ko.json`
-- Contributing translations: edit `client-src/i18n.js` (client) and `lib/i18n.js` (host); keep all four locales' keys and `{placeholders}` in sync
+- Contributing translations: edit the i18n section of `lib/client.js` (client) and `lib/i18n.js` (host); keep all four locales' keys and `{placeholders}` in sync
 
 ## Models & engines
 
@@ -225,34 +225,22 @@ dsh-voice-plus/
 │  ├─ postprocess.js       # Hotwords, fuzzy correction, fillers, replacements
 │  ├─ hotkeys.js           # Windows global hotkeys
 │  ├─ runtime.js           # Locate Harness modules and Python
-│  └─ client.js            # Built browser bundle from client-src (committed)
-├─ client-src/             # Client source fragments
-│  ├─ i18n.js              # Client message catalog (zh / en / ja / ko)
-│  ├─ base.js              # Default settings and helpers
-│  ├─ audio.js             # Mic capture, VAD, resampling, WAV encoding
-│  ├─ styles.js / icons.js # Inline styles and SVG icons
-│  ├─ controller.js        # Voice state machine, transcription, delivery, sync
-│  ├─ ui.js                # Settings panel, HUD, context menu, confirm dialogs
-│  └─ entry.js             # Plugin entry and Slot registration
+│  └─ client.js            # Single-file client source / browser bundle, organized by section comments (i18n / base / audio / styles / icons / controller / ui / entry)
 ├─ vendor/whisper/         # whisper.cpp Windows x64 binaries and license
-├─ build-client.mjs        # Client build script
 └─ README.md / README.en.md / LICENSE
 ```
 
 ## Development
 
 ```bash
-# Rebuild lib/client.js after editing client-src/* (no dependencies needed)
-node build-client.mjs
-
-# Syntax checks
+# Syntax checks (no dependencies or build step needed)
 node --check lib/index.js
 node --check lib/client.js
 ```
 
-- Client fragments are concatenated in the order `i18n.js → base.js → audio.js → styles.js → icons.js → controller.js → ui.js → entry.js` into `lib/client.js` (shared scope); update `build-client.mjs` when adding fragments
-- Restart Harness after changing the client; host changes apply on plugin reload / restart
-- When adding UI strings, update all four locales in `client-src/i18n.js` and `lib/i18n.js`, keeping `{placeholder}` names identical
+- The client is a single unminified source file `lib/client.js`, organized by section comments; edit it directly and restart Harness
+- Host changes apply on plugin reload / restart
+- When adding UI strings, update all four locales in the i18n section of `lib/client.js` and in `lib/i18n.js`, keeping `{placeholder}` names identical
 
 ## HTTP API (same-origin, authenticated)
 
@@ -275,7 +263,7 @@ node --check lib/client.js
 - **faster-whisper / FunASR unavailable**: click "Install" in settings, run `python -m pip install faster-whisper` / `python -m pip install funasr`, or set a valid `pythonPath` and rescan
 - **Wrong UI language**: choose it manually in Settings → General → Interface language; "System default" matches the browser language
 - **Hotkeys not working**: the combination may conflict with another app; recapture it in settings. Global hotkeys are Windows-only
-- **After editing `client-src`**: run `node build-client.mjs` to regenerate `lib/client.js` and restart Harness
+- **After editing the client**: edit `lib/client.js` directly and restart Harness (no build step)
 
 ## Third-party & license
 

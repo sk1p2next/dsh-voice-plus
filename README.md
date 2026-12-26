@@ -146,7 +146,7 @@ $env:ELECTRON_RUN_AS_NODE = "1"
   - 客户端：设置面板、HUD、右键菜单、二次确认弹窗、按钮、占位符、识别状态与错误提示前缀、下载模型预设名称 / 描述 / 下载源名称、语言名称
   - Host 端：引擎提示与状态、安装 / 卸载 / 下载 / 删除错误信息、模型不可删除原因、下载超时与网络错误、下载预设与下载源多语言目录
 - 插件元数据：`locale/zh.json`、`locale/en.json`、`locale/ja.json`、`locale/ko.json`
-- 参与翻译：直接编辑 `client-src/i18n.js`（客户端）与 `lib/i18n.js`（Host），确保四套语言的 key 与 `{占位符}` 保持一致
+- 参与翻译：直接编辑 `lib/client.js` 中的客户端词典与 `lib/i18n.js`（Host），确保四套语言的 key 与 `{占位符}` 保持一致
 
 ## 模型目录与格式
 
@@ -266,18 +266,8 @@ dsh-voice-plus/
 │  ├─ hotkeys.js           # Windows 全局热键监听
 │  ├─ wav.js               # WAV 解析
 │  ├─ runtime.js           # 定位 Harness 内置模块与 Python
-│  └─ client.js            # 由 client-src 构建生成的客户端 bundle（已提交）
-├─ client-src/             # 客户端源码（拼接后打包为 lib/client.js）
-│  ├─ i18n.js              # 客户端多语言词典（zh / en / ja / ko）
-│  ├─ base.js              # 默认设置与通用工具
-│  ├─ audio.js             # 麦克风采集、VAD、重采样、WAV 编码
-│  ├─ styles.js            # 内联样式
-│  ├─ icons.js             # SVG 图标
-│  ├─ controller.js        # 语音状态机、转写、发送、设置同步
-│  ├─ ui.js                # 设置面板、HUD、右键菜单、确认弹窗
-│  └─ entry.js             # 插件入口与 Slot 注册
+│  └─ client.js            # 客户端单文件源码（浏览器 bundle，按分区注释组织：i18n / base / audio / styles / icons / controller / ui / entry）
 ├─ vendor/whisper/         # whisper.cpp Windows x64 二进制与 LICENSE
-├─ build-client.mjs        # 客户端构建脚本
 ├─ README.md / README.en.md
 └─ LICENSE
 ```
@@ -285,22 +275,19 @@ dsh-voice-plus/
 ## 开发
 
 ```bash
-# 修改 client-src/* 后重新生成 lib/client.js（无需安装依赖）
-node build-client.mjs
-
-# 语法检查
+# 语法检查（无需安装依赖或构建步骤）
 node --check lib/index.js
 node --check lib/client.js
 ```
 
-- 客户端源码按 `i18n.js → base.js → audio.js → styles.js → icons.js → controller.js → ui.js → entry.js` 顺序拼接进 `lib/client.js`，共享同一作用域；新增片段时需同步更新 `build-client.mjs`
-- 修改客户端后重启 Harness 生效；Host 代码在插件重载 / 重启后生效
-- 新增界面文案时请同时补齐 `zh / en / ja / ko` 四套词典（客户端 `client-src/i18n.js`，Host `lib/i18n.js`），并保持 `{占位符}` 一致
+- 客户端为单文件源码 `lib/client.js`（无压缩，按分区注释组织，直接编辑即可）；修改后重启 Harness 生效
+- Host 代码在插件重载 / 重启后生效
+- 新增界面文案时请同时补齐 `zh / en / ja / ko` 四套词典（客户端在 `lib/client.js` 的 i18n 分区，Host 在 `lib/i18n.js`），并保持 `{占位符}` 一致
 
 ## 实现说明
 
 - **Host 半侧**（`lib/index.js`）：Cordis 插件，在 `ctx.webServer` 注册带认证的 `/voice-plus/*` HTTP 接口；不需要额外 npm 依赖，所有引擎通过 Node 内置模块与 Harness 安装目录内已有模块运行
-- **Client 半侧**（`lib/client.js`，由 `client-src/*` 拼接构建）：lazy-CJS 浏览器 bundle，通过 `conversation.input.activity` Slot 注入输入框工具栏，使用 WebAudio `ScriptProcessorNode` 采集 PCM、自适应能量 VAD 分段、离线重采样为 16 kHz 单声道 WAV 后上传 Host 识别
+- **Client 半侧**（`lib/client.js`）：单文件 lazy-CJS 浏览器 bundle，通过 `conversation.input.activity` Slot 注入输入框工具栏，使用 WebAudio `ScriptProcessorNode` 采集 PCM、自适应能量 VAD 分段、离线重采样为 16 kHz 单声道 WAV 后上传 Host 识别
 - **通信接口**（同源、需登录会话）：
   - `GET /voice-plus/state`：设置、引擎、模型、当前状态
   - `GET /voice-plus/events`：SSE（`state` 状态推送、`hotkey` 全局热键事件）
@@ -321,7 +308,7 @@ node --check lib/client.js
 - **faster-whisper / FunASR 显示不可用**：在设置面板点击「安装」，或执行 `python -m pip install faster-whisper` / `python -m pip install funasr`，或在设置中填写有效的 `pythonPath` 后重新扫描
 - **界面语言不是想要的语言**：在「语音输入设置 → 通用 → 界面语言」中手动选择；选「跟随系统」时会按浏览器语言自动匹配
 - **热键无反应**：可能与其他软件冲突，在设置面板重新捕获组合键；全局热键仅 Windows 支持
-- **修改了 `client-src`**：执行 `node build-client.mjs` 重新生成 `lib/client.js` 并重启 Harness
+- **修改了客户端**：直接编辑 `lib/client.js` 后重启 Harness 即可（无构建步骤）
 
 ## 第三方组件与许可
 
